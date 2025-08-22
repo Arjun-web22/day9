@@ -1,125 +1,33 @@
-const express = require("express");
-const mongoose = require("mongoose");
-const cors = require("cors");
+// backend/server.js
+import express from "express";
+import mongoose from "mongoose";
+import dotenv from "dotenv";
+import cors from "cors";
+import studentRoutes from "./StudentRoutes.js";
+
+
+dotenv.config();
 
 const app = express();
-app.use(express.json());
 app.use(cors());
+app.use(express.json());
 
-// ✅ Connect to MongoDB (default port 27017)
-mongoose
-  .connect("mongodb://127.0.0.1:27017/schoolDB")
-  .then(() => console.log("✅ MongoDB Connected"))
-  .catch((err) => console.error("❌ MongoDB Connection Error:", err));
+// MongoDB connection
+mongoose.connect(process.env.MONGO_URI, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+})
+.then(() => console.log("✅ MongoDB connected"))
+.catch((err) => console.error("❌ MongoDB connection error:", err));
 
-// Student Schema
-const studentSchema = new mongoose.Schema({
-  name: String,
-  rollNo: Number,
-  department: String,
-  marks: Number,
-});
+// Routes
+app.use("/api/students", studentRoutes);
 
-const Student = mongoose.model("Student", studentSchema);
-
-//
-// CRUD Routes
-//
-
-// CREATE - Add new student
-app.post("/students", async (req, res) => {
-  try {
-    const student = new Student(req.body);
-    await student.save();
-    res.status(201).json(student);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-// READ - Get all students
-app.get("/students", async (req, res) => {
-  try {
-    const students = await Student.find();
-    res.json(students);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// READ - Get one student by rollNo
-app.get("/students/:rollNo", async (req, res) => {
-  try {
-    const student = await Student.findOne({ rollNo: req.params.rollNo });
-    if (!student) return res.status(404).json({ message: "Not found" });
-    res.json(student);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// UPDATE - Update student by rollNo
-app.put("/students/:rollNo", async (req, res) => {
-  try {
-    const student = await Student.findOneAndUpdate(
-      { rollNo: req.params.rollNo },
-      req.body,
-      { new: true }
-    );
-    if (!student) return res.status(404).json({ message: "Not found" });
-    res.json(student);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-// DELETE - Delete student by rollNo
-app.delete("/students/:rollNo", async (req, res) => {
-  try {
-    const result = await Student.findOneAndDelete({ rollNo: req.params.rollNo });
-    if (!result) return res.status(404).json({ message: "Not found" });
-    res.json({ message: "Deleted successfully" });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Aggregation - Avg marks per department
-app.get("/students/avg/department", async (req, res) => {
-  try {
-    const result = await Student.aggregate([
-      {
-        $group: {
-          _id: "$department",
-          avgMarks: { $avg: "$marks" },
-        },
-      },
-    ]);
-    res.json(result);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+// Test route
+app.get("/", (req, res) => {
+  res.send("🎉 Student Management API is running!");
 });
 
 // Start server
-const PORT = 5000;
-app.listen(PORT, () =>
-  console.log(`🚀 Server running on http://localhost:${PORT}`)
-);
-app.get("/", (req, res) => {
-  res.send("🎓 Student Management API is running...");
-});
-// CREATE - Add new student
-app.post("/students", async (req, res) => {
-  try {
-    req.body.rollNo = Number(req.body.rollNo); // Ensure numbers
-    req.body.marks = Number(req.body.marks);
-
-    const student = new Student(req.body);
-    await student.save();
-    res.status(201).json({ message: "✅ Student added successfully!", student });
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));

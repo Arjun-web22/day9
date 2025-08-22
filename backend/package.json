@@ -12,9 +12,10 @@
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^5.1.0",
-    "mongoose": "^8.17.2"
+    "mongoose": "^8.18.0"
   },
   "devDependencies": {
+    "dotenv": "^17.2.1",
     "tsconfig": "^7.0.0"
   }
 }

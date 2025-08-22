@@ -1,6 +1,6 @@
 
 import mongoose from "mongoose";
-import Student from "../../models/Student";
+import Student from "./Student";
 
 mongoose.connect(process.env.MONGO_URI);
 

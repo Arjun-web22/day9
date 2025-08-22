@@ -1,9 +1,11 @@
-const express = require('express');
-const Student = require('./Student');
+// backend/routes/StudentRoute.js
+import express from "express";
+import Student from "../models/Student.js";
+
 const router = express.Router();
 
 // CREATE
-router.post('/', async (req, res) => {
+router.post("/", async (req, res) => {
   try {
     const student = new Student(req.body);
     await student.save();
@@ -14,7 +16,7 @@ router.post('/', async (req, res) => {
 });
 
 // READ ALL
-router.get('/', async (req, res) => {
+router.get("/", async (req, res) => {
   try {
     const students = await Student.find();
     res.json(students);
@@ -24,10 +26,10 @@ router.get('/', async (req, res) => {
 });
 
 // READ ONE
-router.get('/:id', async (req, res) => {
+router.get("/:id", async (req, res) => {
   try {
     const student = await Student.findById(req.params.id);
-    if (!student) return res.status(404).json({ error: 'Student not found' });
+    if (!student) return res.status(404).json({ error: "Student not found" });
     res.json(student);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -35,13 +37,13 @@ router.get('/:id', async (req, res) => {
 });
 
 // UPDATE
-router.put('/:id', async (req, res) => {
+router.put("/:id", async (req, res) => {
   try {
     const student = await Student.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
-      runValidators: true
+      runValidators: true,
     });
-    if (!student) return res.status(404).json({ error: 'Student not found' });
+    if (!student) return res.status(404).json({ error: "Student not found" });
     res.json(student);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -49,26 +51,21 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE
-router.delete('/:id', async (req, res) => {
+router.delete("/:id", async (req, res) => {
   try {
     const student = await Student.findByIdAndDelete(req.params.id);
-    if (!student) return res.status(404).json({ error: 'Student not found' });
-    res.json({ message: 'Student deleted' });
+    if (!student) return res.status(404).json({ error: "Student not found" });
+    res.json({ message: "Student deleted" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// AGGREGATION: Average marks per department
-router.get('/average/department', async (req, res) => {
+// AGGREGATION (Average marks per department)
+router.get("/average/department", async (req, res) => {
   try {
     const result = await Student.aggregate([
-      {
-        $group: {
-          _id: "$department",
-          averageMarks: { $avg: "$marks" }
-        }
-      }
+      { $group: { _id: "$department", averageMarks: { $avg: "$marks" } } },
     ]);
     res.json(result);
   } catch (err) {
@@ -76,4 +73,4 @@ router.get('/average/department', async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;
